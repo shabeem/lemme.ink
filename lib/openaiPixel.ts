@@ -17,6 +17,16 @@ function getOaiq(): Oaiq | null {
   return typeof oaiq === 'function' ? oaiq : null;
 }
 
+// Booking request IDs already reported as appointment_scheduled in this page
+// session. Guards against the same successful request being reported twice.
+const reportedAppointments = new Set<string>();
+
+export function reportAppointmentScheduled(requestId: string) {
+  if (!requestId || reportedAppointments.has(requestId)) return;
+  reportedAppointments.add(requestId);
+  measureOpenAIEvent('appointment_scheduled', { type: 'customer_action' }, { event_id: requestId });
+}
+
 // Tracking must never break the site: every call is wrapped and swallowed.
 export function measureOpenAIEvent(
   event: string,
