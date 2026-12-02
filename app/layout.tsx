@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Space_Grotesk } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 import MetaPixel from "@/components/MetaPixel";
+import OpenAIPixel from "@/components/OpenAIPixel";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -49,6 +50,7 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col bg-[#0a0a0a] text-[#f5f0eb]">
         {children}
         <MetaPixel />
+        <OpenAIPixel />
       </body>
     </html>
   );

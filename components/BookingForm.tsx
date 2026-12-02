@@ -3,6 +3,7 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { trackMetaEvent } from '@/lib/metaPixel';
+import { measureOpenAIEvent } from '@/lib/openaiPixel';
 
 const STUDIO_LOCATIONS = [
   { name: 'Los Angeles', lat: 34.0522, lon: -118.2437 },
@@ -134,7 +135,9 @@ export default function BookingForm({ isOpen, onClose }: Props) {
 
   // Meta Pixel: booking form opened
   useEffect(() => {
-    if (isOpen) trackMetaEvent('BookingFormOpened', undefined, { custom: true });
+    if (!isOpen) return;
+    trackMetaEvent('BookingFormOpened', undefined, { custom: true });
+    measureOpenAIEvent('custom', { type: 'custom' }, { custom_event_name: 'booking_form_opened' });
   }, [isOpen]);
 
   const toggleDay = (day: string) => {
@@ -184,6 +187,9 @@ export default function BookingForm({ isOpen, onClose }: Props) {
 
       // Meta Pixel: booking request accepted by the server ("Appointment Scheduled")
       trackMetaEvent('Schedule', { content_name: 'Tattoo request' }, { eventID: requestId });
+
+      // ChatGPT Ads pixel: "Appointment Scheduled"
+      measureOpenAIEvent('appointment_scheduled', { type: 'customer_action' }, { event_id: requestId });
 
       formRef.current?.reset();
       setSelectedDays([]);
