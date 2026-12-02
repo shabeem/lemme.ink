@@ -2,6 +2,7 @@
 
 import { motion, AnimatePresence } from 'framer-motion';
 import { useEffect, useRef, useState, useCallback } from 'react';
+import { trackMetaEvent } from '@/lib/metaPixel';
 
 const STUDIO_LOCATIONS = [
   { name: 'Los Angeles', lat: 34.0522, lon: -118.2437 },
@@ -131,6 +132,11 @@ export default function BookingForm({ isOpen, onClose }: Props) {
 
   useEffect(() => { if (isOpen) detectLocation(); }, [isOpen, detectLocation]);
 
+  // Meta Pixel: booking form opened
+  useEffect(() => {
+    if (isOpen) trackMetaEvent('BookingFormOpened', undefined, { custom: true });
+  }, [isOpen]);
+
   const toggleDay = (day: string) => {
     setSelectedDays((prev) => prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day]);
   };
@@ -175,6 +181,9 @@ export default function BookingForm({ isOpen, onClose }: Props) {
         throw new Error(serverMsg ? serverMsg + '. Please try again.' : 'Submission failed. Please try again.');
       }
       setStatus({ type: 'success', msg: 'Request sent successfully.' });
+
+      // Meta Pixel: booking request accepted by the server ("Appointment Scheduled")
+      trackMetaEvent('Schedule', { content_name: 'Tattoo request' }, { eventID: requestId });
 
       formRef.current?.reset();
       setSelectedDays([]);
