@@ -3,7 +3,7 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { trackMetaEvent } from '@/lib/metaPixel';
-import { measureOpenAIEvent } from '@/lib/openaiPixel';
+import { measureOpenAIEvent, reportAppointmentScheduled } from '@/lib/openaiPixel';
 
 const STUDIO_LOCATIONS = [
   { name: 'Los Angeles', lat: 34.0522, lon: -118.2437 },
@@ -189,7 +189,7 @@ export default function BookingForm({ isOpen, onClose }: Props) {
       trackMetaEvent('Schedule', { content_name: 'Tattoo request' }, { eventID: requestId });
 
       // ChatGPT Ads pixel: "Appointment Scheduled"
-      measureOpenAIEvent('appointment_scheduled', { type: 'customer_action' }, { event_id: requestId });
+      reportAppointmentScheduled(requestId);
 
       formRef.current?.reset();
       setSelectedDays([]);
